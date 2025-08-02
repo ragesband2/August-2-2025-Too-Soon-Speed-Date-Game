@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Too Soon Speed Date</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        .game-container {
+            width: 90%;
+            max-width: 800px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #ff8e8e;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .level-indicator {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .lives-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .heart {
+            font-size: 1.5rem;
+            color: #ff6b6b;
+            margin: 0 5px;
+        }
+        
+        .scenario {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .scenario p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+        
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .choice-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .choice-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .feedback {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .feedback p {
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+        
+        .next-btn {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: none;
+        }
+        
+        .next-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .game-over {
+            display: none;
+            text-align: center;
+        }
+        
+        .game-over h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #ff6b6b;
+        }
+        
+        .restart-btn {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .sound-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        
+        .start-screen {
+            text-align: center;
+        }
+        
+        .start-btn {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 30px;
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .start-screen p {
+            font-size: 1.2rem;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        /* Animation for hearts */
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .heart.lost {
+            animation: heartbeat 0.5s;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <button class="sound-toggle" id="soundToggle">🔊</button>
+        
+        <div class="start-screen" id="startScreen">
+            <h1>Too Soon Speed Date</h1>
+            <p>Navigate the tricky world of dating after a breakup. Make the right choices to avoid heartbreak!</p>
+            <p>Remember: Don't be a "tanga" - move on when you need to!</p>
+            <button class="start-btn" id="startBtn">Start Game</button>
+        </div>
+        
+        <div class="game-screen hidden" id="gameScreen">
+            <h1>Too Soon Speed Date</h1>
+            <div class="level-indicator">Level <span id="currentLevel">1</span> / 100</div>
+            
+            <div class="lives-container">
+                <div class="heart" id="heart1">❤️</div>
+                <div class="heart" id="heart2">❤️</div>
+                <div class="heart" id="heart3">❤️</div>
+            </div>
+            
+            <div class="scenario" id="scenario">
+                <p>Loading scenario...</p>
+            </div>
+            
+            <div class="choices" id="choices">
+                <!-- Choices will be dynamically added here -->
+            </div>
+            
+            <div class="feedback" id="feedback">
+                <p>Make your choice wisely...</p>
+            </div>
+            
+            <button class="next-btn" id="nextBtn">Next Level</button>
+            
+            <div class="game-over" id="gameOver">
+                <h2>Game Over!</h2>
+                <p>You've run out of lives. Remember to move on and don't be a "tanga"!</p>
+                <button class="restart-btn" id="restartBtn">Restart Game</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let currentLevel = 1;
+        let lives = 3;
+        let soundEnabled = true;
+        let gameActive = false;
+        
+        // DOM elements
+        const startScreen = document.getElementById('startScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const currentLevelSpan = document.getElementById('currentLevel');
+        const scenarioDiv = document.getElementById('scenario');
+        const choicesDiv = document.getElementById('choices');
+        const feedbackDiv = document.getElementById('feedback');
+        const nextBtn = document.getElementById('nextBtn');
+        const gameOverDiv = document.getElementById('gameOver');
+        const soundToggle = document.getElementById('soundToggle');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const heart1 = document.getElementById('heart1');
+        const heart2 = document.getElementById('heart2');
+        const heart3 = document.getElementById('heart3');
+        
+        // Sound effects
+        const correctSound = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBiuBzvLZiTYIG2m98OScTgwOUarm7blmFgU7k9n1unEiBC13yO/eizEIHWq+8+OWT');
+        const wrongSound = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBiuBzvLZiTYIG2m98OScTgwOUarm7blmFgU7k9n1unEiBC13yO/eizEIHWq+8+OWT');
+        const gameOverSound = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBiuBzvLZiTYIG2m98OScTgwOUarm7blmFgU7k9n1unEiBC13yO/eizEIHWq+8+OWT');
+        const levelCompleteSound = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBiuBzvLZiTYIG2m98OScTgwOUarm7blmFgU7k9n1unEiBC13yO/eizEIHWq+8+OWT');
+        
+        // Game scenarios - I'll create 10 sample levels (you can expand to 100)
+        const levels = [
+            {
+                scenario: "You found out your ex is dating someone new. You see them together at a party.",
+                choices: [
+                    { text: "Confront them and cause a scene", correct: false, feedback: "Tanga! You're making a fool of yourself. -1 life!" },
+                    { text: "Ignore them and enjoy the party", correct: true, feedback: "Good choice! Move on and focus on yourself." },
+                    { text: "Try to make your ex jealous", correct: false, feedback: "Don't be a third wheel in their new relationship. -1 life!" }
+                ]
+            },
+            {
+                scenario: "Your ex texts you saying they miss you, but you know they're with someone else.",
+                choices: [
+                    { text: "Respond and meet up secretly", correct: false, feedback: "Tanga ka! They're just using you. -1 life!" },
+                    { text: "Ignore the message and block them", correct: true, feedback: "Smart move! Protect your peace and move on." },
+                    { text: "Reply but keep it friendly", correct: false, feedback: "Don't give them false hope. They're just playing games. -1 life!" }
+                ]
+            },
+            {
+                scenario: "A friend sets you up on a date, but you're not over your ex yet.",
+                choices: [
+                    { text: "Cancel the date and stay home", correct: false, feedback: "You're avoiding healing. Face your feelings. -1 life!" },
+                    { text: "Go on the date but talk about your ex the whole time", correct: false, feedback: "Tanga! Don't use new people as rebounds. -1 life!" },
+                    { text: "Go on the date with an open mind", correct: true, feedback: "Great! Moving forward doesn't mean forgetting the past." }
+                ]
+            },
+            {
+                scenario: "You see your ex's new partner posting about them on social media.",
+                choices: [
+                    { text: "Stalk all their posts and compare yourself", correct: false, feedback: "Tanga! Don't torture yourself. -1 life!" },
+                    { text: "Unfollow them and focus on your own life", correct: true, feedback: "Excellent! Protect your mental health." },
+                    { text: "Comment something passive-aggressive", correct: false, feedback: "Don't be a third wheel in their relationship. -1 life!" }
+                ]
+            },
+            {
+                scenario: "Your ex wants to be friends, but you still have feelings.",
+                choices: [
+                    { text: "Agree to be friends and hope they'll come back", correct: false, feedback: "Tanga! You're setting yourself up for more pain. -1 life!" },
+                    { text: "Explain you need space and cut contact", correct: true, feedback: "Wise choice! You need to heal first." },
+                    { text: "Be friends but secretly try to sabotage their new relationship", correct: false, feedback: "Don't be a toxic third party. -1 life!" }
+                ]
+            },
+            {
+                scenario: "You meet someone new, but they mention they just got out of a relationship.",
+                choices: [
+                    { text: "Pursue them anyway, they're perfect for you", correct: false, feedback: "Tanga! Don't be someone's rebound. -1 life!" },
+                    { text: "Take things slow and be cautious", correct: true, feedback: "Smart! You're protecting both of you from getting hurt." },
+                    { text: "Ghost them to avoid complications", correct: false, feedback: "Communication is key. Don't play games. -1 life!" }
+                ]
+            },
+            {
+                scenario: "Your ex's new partner reaches out to you to ask about your past relationship.",
+                choices: [
+                    { text: "Tell them everything bad about your ex", correct: false, feedback: "Don't be a toxic third party. Move on with grace. -1 life!" },
+                    { text: "Politely decline to discuss your past relationship", correct: true, feedback: "Respectful! You're setting healthy boundaries." },
+                    { text: "Try to become friends with them to stay close to your ex", correct: false, feedback: "Tanga! Don't insert yourself into their relationship. -1 life!" }
+                ]
+            },
+            {
+                scenario: "You're at a wedding and your ex is there with their new partner.",
+                choices: [
+                    { text: "Drink too much and make a scene", correct: false, feedback: "Tanga! You're embarrassing yourself. -1 life!" },
+                    { text: "Avoid them and leave early", correct: false, feedback: "Don't let them control your life. Stay and enjoy. -1 life!" },
+                    { text: "Be civil, focus on the celebration, and have fun", correct: true, feedback: "Mature! You're showing you've moved on." }
+                ]
+            },
+            {
+                scenario: "Your ex breaks up with their new partner and immediately contacts you.",
+                choices: [
+                    { text: "Take them back right away", correct: false, feedback: "Tanga! You're just their backup plan. -1 life!" },
+                    { text: "Tell them you need time to think", correct: true, feedback: "Cautious! Protect your heart and think clearly." },
+                    { text: "Reject them harshly to get revenge", correct: false, feedback: "Don't play games. Be honest but kind. -1 life!" }
+                ]
+            },
+            {
+                scenario: "You've been single for a while and feel lonely.",
+                choices: [
+                    { text: "Get back with your ex just to not be alone", correct: false, feedback: "Tanga! Don't settle out of fear. -1 life!" },
+                    { text: "Enjoy your single life and focus on self-growth", correct: true, feedback: "Wonderful! Being single is better than being in the wrong relationship." },
+                    { text: "Date multiple people casually without commitment", correct: false, feedback: "Don't use people to fill a void. Be honest. -1 life!" }
+                ]
+            }
+        ];
+        
+        // Event listeners
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', restartGame);
+        nextBtn.addEventListener('click', nextLevel);
+        soundToggle.addEventListener('click', toggleSound);
+        
+        // Functions
+        function startGame() {
+            startScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            gameActive = true;
+            currentLevel = 1;
+            lives = 3;
+            updateHearts();
+            loadLevel();
+        }
+        
+        function restartGame() {
+            gameOverDiv.style.display = 'none';
+            currentLevel = 1;
+            lives = 3;
+            updateHearts();
+            loadLevel();
+        }
+        
+        function loadLevel() {
+            if (currentLevel > levels.length) {
+                currentLevel = 1; // Loop back to level 1 if we've completed all levels
+            }
+            
+            currentLevelSpan.textContent = currentLevel;
+            nextBtn.style.display = 'none';
+            
+            const level = levels[currentLevel - 1];
+            scenarioDiv.innerHTML = `<p>${level.scenario}</p>`;
+            
+            choicesDiv.innerHTML = '';
+            level.choices.forEach((choice, index) => {
+                const button = document.createElement('button');
+                button.className = 'choice-btn';
+                button.textContent = choice.text;
+                button.addEventListener('click', () => makeChoice(choice));
+                choicesDiv.appendChild(button);
+            });
+            
+            feedbackDiv.innerHTML = '<p>Make your choice wisely...</p>';
+        }
+        
+        function makeChoice(choice) {
+            if (!gameActive) return;
+            
+            // Disable all choice buttons
+            const choiceButtons = document.querySelectorAll('.choice-btn');
+            choiceButtons.forEach(button => {
+                button.disabled = true;
+                button.style.opacity = '0.7';
+            });
+            
+            feedbackDiv.innerHTML = `<p>${choice.feedback}</p>`;
+            
+            if (choice.correct) {
+                if (soundEnabled) correctSound.play();
+                nextBtn.style.display = 'block';
+            } else {
+                if (soundEnabled) wrongSound.play();
+                loseLife();
+            }
+            
+            // AI verbal feedback
+            setTimeout(() => {
+                speakFeedback(choice.feedback);
+            }, 500);
+        }
+        
+        function loseLife() {
+            lives--;
+            updateHearts();
+            
+            if (lives <= 0) {
+                gameOver();
+            } else {
+                nextBtn.style.display = 'block';
+            }
+        }
+        
+        function updateHearts() {
+            if (lives < 3) {
+                heart3.classList.add('lost');
+            } else {
+                heart3.classList.remove('lost');
+            }
+            
+            if (lives < 2) {
+                heart2.classList.add('lost');
+            } else {
+                heart2.classList.remove('lost');
+            }
+            
+            if (lives < 1) {
+                heart1.classList.add('lost');
+            } else {
+                heart1.classList.remove('lost');
+            }
+        }
+        
+        function gameOver() {
+            gameActive = false;
+            if (soundEnabled) gameOverSound.play();
+            gameOverDiv.style.display = 'block';
+            nextBtn.style.display = 'none';
+            
+            // AI verbal game over message
+            setTimeout(() => {
+                speakFeedback("Game over! You've run out of lives. Remember to move on and don't be a tanga! Single habambuhay, walang nagmamahal sayo, ikaw lang magisa!");
+            }, 500);
+        }
+        
+        function nextLevel() {
+            if (soundEnabled) levelCompleteSound.play();
+            currentLevel++;
+            loadLevel();
+        }
+        
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+        }
+        
+        function speakFeedback(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.9;
+                utterance.pitch = 1;
+                utterance.volume = 0.8;
+                speechSynthesis.speak(utterance);
+            }
+        }
+    </script>
+</body>
+</html>
